@@ -1,0 +1,15 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: sqlite:////data/app.db
+      CHECKPOINT_DB_PATH: /data/checkpoints.sqlite
+    volumes:
+      - agent_data:/data
+
+volumes:
+  agent_data:
