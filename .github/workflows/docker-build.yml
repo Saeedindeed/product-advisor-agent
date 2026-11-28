@@ -1,4 +1,4 @@
-name: Build Docker image
+name: Build and deploy
 
 on:
   push:
@@ -9,10 +9,21 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Get the repository code
         uses: actions/checkout@v4
 
       - name: Build the Docker image
         run: docker build -t product-advisor-agent .
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    steps:
+      - name: Update the app on EC2
+        run: |
+          cd /home/ubuntu/product-advisor-agent
+          git pull origin main
+          sudo docker compose up --build -d
+          sudo docker compose ps
