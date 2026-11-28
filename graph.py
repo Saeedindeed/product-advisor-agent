@@ -1,38 +1,33 @@
-from langgraph.graph import (
-    START, 
-    END,
-    StateGraph
-)
-from langgraph.prebuilt import tools_condition
+from langgraph.graph import StateGraph, START, END
 from state import AdvisorState
 from nodes import (
-    assistant, 
-    get_tool_node, 
-    capture_customer_info,
-    all_tools
+    assistant,
+    get_tool_node,
+    summarize_conversation,
+    route_after_assistant
 )
 
 
-def create_graph() -> StateGraph:
-    """
-    This method create a graph
-    """
-    state_graph = StateGraph(AdvisorState)
-    state_graph.add_node("assistant", assistant)
-    state_graph.add_node("tools", get_tool_node())
-    #state_graph.add_node("capture", capture_customer_info)
+def create_graph():
+    graph = StateGraph(AdvisorState)
 
-    #todo: need to define right edges
-    state_graph.add_edge(START, "assistant")
-    state_graph.add_conditional_edges(
+    graph.add_node("assistant", assistant)
+    graph.add_node("tools", get_tool_node())
+    graph.add_node("summarize", summarize_conversation)
+
+    graph.add_edge(START, "assistant")
+
+    graph.add_conditional_edges(
         "assistant",
-        tools_condition
+        route_after_assistant,
+        {
+            "tools": "tools",
+            "summarize": "summarize",
+            "__end__": END
+        }
     )
-    state_graph.add_edge("tools", "assistant")
-    #state_graph.add_edge("assistant", "capture")
-    #state_graph.add_edge("capture", END)
-    return state_graph
 
+    graph.add_edge("tools", "assistant")
+    graph.add_edge("summarize", END)
 
-
-
+    return graph

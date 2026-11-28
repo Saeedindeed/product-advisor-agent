@@ -12,3 +12,22 @@ get specific product information
 
 Ensure you ask one question at a time
 """
+
+SUMMARY_PROMPT = """
+Summarize the conversation between the customer and
+the product advisor in no more than 120 words.
+
+Preserve important information, including:
+- Customer concerns and preferences.
+- Recommended products and product IDs.
+- Customer decisions and contact details, if provided.
+- Important questions and unresolved requirements.
+
+If a previous summary exists, extend it using the
+new conversation information.
+
+Previous summary:
+{summary}
+
+Return only the updated conversation summary.
+"""
