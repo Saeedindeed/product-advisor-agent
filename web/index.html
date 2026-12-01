@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find skincare, haircare, and body care products from Sephora UAE with an independent beauty advisor.">
+  <title>Beauty Advisor for Sephora UAE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #f8f2ec;
+      --paper: #fffcf9;
+      --ink: #301e27;
+      --muted: #67525a;
+      --line: #e7d8d5;
+      --blush: #f1e0df;
+      --accent: #692b48;
+      --on-accent: #fff7fa;
+      --error: #8c2b42;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: 100%;
+      line-height: 1.5;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    h1, h2, p, ol { margin: 0; }
+    button, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:not(:disabled) { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .site-header { background: var(--paper); border-bottom: 1px solid var(--line); }
+    .header-inner, .layout {
+      width: min(100%, 78rem);
+      margin-inline: auto;
+      padding-inline: clamp(1rem, 4vw, 3.75rem);
+    }
+    .header-inner {
+      min-height: 5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding-block: .75rem;
+    }
+    .identity { display: flex; align-items: center; gap: .75rem; }
+    .mark {
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+    .independent, .small { color: var(--muted); font-size: .8125rem; }
+    .new-chat {
+      min-height: 2.75rem;
+      padding: .5rem .95rem;
+      flex-shrink: 0;
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 2rem;
+      font-size: .9375rem;
+      font-weight: 600;
+    }
+    .new-chat:hover { background: var(--canvas); }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+      gap: clamp(2rem, 5vw, 5rem);
+      padding-block: clamp(1.75rem, 5vw, 4.5rem);
+      align-items: start;
+    }
+    .intro { padding-top: clamp(.5rem, 4vw, 3rem); }
+    .retailer {
+      color: var(--accent);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      font-weight: 700;
+      font-size: .8125rem;
+    }
+    .intro h1 {
+      margin-block: .9rem 1.05rem;
+      font: 400 clamp(2.7rem, 6.2vw, 5.5rem)/1 "Fraunces", Georgia, serif;
+      letter-spacing: -.05em;
+      text-wrap: balance;
+    }
+    .description { max-width: 33ch; color: var(--muted); }
+    .starters { display: grid; margin-top: clamp(1.5rem, 4.5vw, 3.25rem); }
+    .starters h2 { margin-bottom: .4rem; font-size: .875rem; font-weight: 700; }
+    .starter {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      min-height: 3rem;
+      text-align: left;
+      padding: .65rem .1rem;
+      color: var(--ink);
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .starter:not(:disabled):hover { color: var(--accent); background: rgb(105 43 72 / .045); }
+    .starter:disabled { color: var(--muted); opacity: .72; }
+    .starter span { color: var(--accent); }
+    .chat {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 1.4rem;
+      background: var(--paper);
+      box-shadow: 0 1.25rem 3.75rem rgb(68 28 47 / .06);
+    }
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      min-height: 4rem;
+      padding: .75rem clamp(.875rem, 3vw, 1.5rem);
+      border-bottom: 1px solid var(--line);
+    }
+    .chat-header .mark {
+      width: 1.85rem;
+      height: 1.85rem;
+      background: var(--blush);
+      color: var(--accent);
+      font-size: 1rem;
+    }
+    .chat-header h2 { font-size: 1rem; }
+    .transcript {
+      min-height: 19rem;
+      max-height: clamp(20rem, 52vh, 33rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .conversation {
+      display: grid;
+      align-content: start;
+      gap: 1rem;
+      list-style: none;
+      padding: 1.25rem clamp(.875rem, 3vw, 1.5rem);
+      overflow-wrap: anywhere;
+    }
+    .message { display: grid; gap: .25rem; }
+    .speaker { font-size: .8125rem; font-weight: 700; color: var(--accent); }
+    .message p + p { margin-top: .65rem; }
+    .message ul { margin: .25rem 0; padding-inline-start: 1.25rem; }
+    .customer { justify-self: end; max-width: min(90%, 36rem); }
+    .customer .speaker { justify-self: end; }
+    .customer .message-content {
+      padding: .55rem .8rem;
+      white-space: pre-wrap;
+      border-radius: .95rem .95rem .25rem .95rem;
+      background: var(--blush);
+    }
+    .product-list { display: grid; gap: .6rem; margin-top: .4rem; }
+    .product {
+      display: grid;
+      gap: .35rem;
+      padding: .8rem;
+      border: 1px solid var(--line);
+      border-radius: .8rem;
+      background: var(--paper);
+    }
+    .product-heading { display: flex; justify-content: space-between; gap: .75rem; align-items: flex-start; }
+    .product-heading strong { display: block; font-weight: 700; }
+    .price { color: var(--accent); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .product a { color: var(--accent); width: fit-content; min-height: 2.75rem; display: inline-flex; align-items: center; text-underline-offset: .18em; font-weight: 600; font-size: .9375rem; }
+    .composer {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: .5rem;
+      padding: .85rem clamp(.875rem, 3vw, 1.5rem) 1rem;
+      border-top: 1px solid var(--line);
+    }
+    .composer textarea {
+      width: 100%;
+      min-height: 2.75rem;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: .65rem;
+      background: var(--paper);
+      color: var(--ink);
+      padding: .55rem .7rem;
+    }
+    .composer textarea::placeholder { color: var(--muted); }
+    .composer button {
+      min-height: 2.75rem;
+      padding: .45rem .9rem;
+      border: 1px solid transparent;
+      border-radius: .65rem;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-weight: 600;
+    }
+    .composer button:disabled { opacity: .7; }
+    .feedback { margin-inline: clamp(.875rem, 3vw, 1.5rem); color: var(--muted); font-size: .875rem; }
+    .feedback:not(:empty) { padding-bottom: .75rem; }
+    .error { color: var(--error); }
+    @media (max-width: 720px) {
+      .layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+      .intro h1 { font-size: clamp(2.45rem, 9vw, 4rem); width: fit-content; }
+      .intro { padding: 0; }
+      .starters { margin-top: 1.2rem; }
+      .transcript { min-height: 11rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="identity">
+        <span class="mark" aria-hidden="true">✦</span>
+        <div>
+          <strong>Beauty Advisor</strong>
+          <p class="independent">Independent prototype</p>
+        </div>
+      </div>
+      <button class="new-chat" type="button">New chat</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="intro" aria-labelledby="intro-heading">
+      <p class="retailer">For Sephora UAE</p>
+      <h1 id="intro-heading">Find beauty that fits you.</h1>
+      <p class="description">Tell us what you’re looking for and what you’d like to spend. We’ll help you find a product that fits.</p>
+      <div class="starters">
+        <h2>Try asking</h2>
+        <button class="starter" type="button">Find a cleanser under AED 100<span aria-hidden="true">+</span></button>
+        <button class="starter" type="button">Build a skincare routine under AED 250<span aria-hidden="true">+</span></button>
+        <button class="starter" type="button">Help me with dry hair<span aria-hidden="true">+</span></button>
+      </div>
+    </section>
+
+    <section class="chat" aria-labelledby="chat-heading">
+      <header class="chat-header">
+        <span class="mark" aria-hidden="true">✦</span>
+        <h2 id="chat-heading">Chat with your advisor</h2>
+      </header>
+      <div class="transcript" role="log" aria-label="Conversation" tabindex="0">
+        <ol class="conversation"></ol>
+      </div>
+      <p class="feedback status" role="status"></p>
+      <p class="feedback error" role="alert"></p>
+      <form class="composer">
+        <label class="sr-only" for="message">Your beauty question</label>
+        <textarea id="message" name="message" rows="1" maxlength="2000" placeholder="Ask a beauty question…" required></textarea>
+        <button class="send" type="submit">Send</button>
+      </form>
+      <noscript><p class="feedback">Enable JavaScript to chat with the advisor.</p></noscript>
+    </section>
+  </main>
+
+  <script>
+    const transcript = document.querySelector(".transcript");
+    const conversation = transcript.querySelector(".conversation");
+    const form = document.querySelector(".composer");
+    const input = form.elements.message;
+    const sendButton = form.querySelector(".send");
+    const starters = document.querySelectorAll(".starter");
+    const status = document.querySelector(".status");
+    const errorMessage = document.querySelector(".error");
+    const currency = new Intl.NumberFormat("en-AE", {
+      style: "currency", currency: "AED", currencyDisplay: "code", maximumFractionDigits: 2,
+      minimumFractionDigits: 0,
+    });
+    let threadId;
+    let pendingRequest = null;
+
+    function appendInlineText(element, text) {
+      const parts = text.split(/(\*\*[^*]+\*\*)/);
+      for (const part of parts) {
+        if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+          const strong = document.createElement("strong");
+          strong.textContent = part.slice(2, -2);
+          element.append(strong);
+        } else {
+          element.append(part);
+        }
+      }
+    }
+
+    function appendAnswer(element, answer) {
+      let list = null;
+      for (const line of answer.split(/\r?\n/)) {
+        const bullet = line.trim().match(/^[-*]\s+(.+)/);
+        if (bullet) {
+          if (!list) {
+            list = document.createElement("ul");
+            element.append(list);
+          }
+          const item = document.createElement("li");
+          appendInlineText(item, bullet[1]);
+          list.append(item);
+        } else {
+          list = null;
+          if (!line.trim()) continue;
+          const paragraph = document.createElement("p");
+          appendInlineText(paragraph, line);
+          element.append(paragraph);
+        }
+      }
+    }
+
+    function listingUrl(value) {
+      if (typeof value !== "string") return null;
+      try {
+        const url = new URL(value);
+        const allowed = ["sephora.ae", "sephora.me"].some(
+          domain => url.hostname === domain || url.hostname.endsWith("." + domain)
+        );
+        if (allowed && url.protocol === "https:" && !url.username && !url.password) return url.href;
+      } catch {
+        return null;
+      }
+      return null;
+    }
+
+    function addProductCards(message, products) {
+      if (!Array.isArray(products)) return;
+      const cards = document.createElement("div");
+      cards.className = "product-list";
+      for (const product of products) {
+        if (typeof product?.product_name !== "string" || !product.product_name.trim()) continue;
+        const card = document.createElement("article");
+        card.className = "product";
+        card.setAttribute("aria-label", product.product_name);
+        const heading = document.createElement("div");
+        heading.className = "product-heading";
+        const details = document.createElement("div");
+        const name = document.createElement("strong");
+        name.textContent = product.product_name;
+        details.append(name);
+        const metadata = [product.brand, product.size].filter(value => typeof value === "string" && value).join(" · ");
+        if (metadata) {
+          const note = document.createElement("p");
+          note.className = "small";
+          note.textContent = metadata;
+          details.append(note);
+        }
+        heading.append(details);
+        if (Number.isFinite(product.price_aed) && product.price_aed >= 0) {
+          const price = document.createElement("span");
+          price.className = "price";
+          price.textContent = currency.format(product.price_aed);
+          heading.append(price);
+        }
+        card.append(heading);
+        const url = listingUrl(product.product_url);
+        if (url) {
+          const link = document.createElement("a");
+          link.href = url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "View at Sephora UAE";
+          link.setAttribute("aria-label", "View " + product.product_name + " at Sephora UAE (opens in a new tab)");
+          card.append(link);
+        }
+        cards.append(card);
+      }
+      if (cards.childElementCount) message.append(cards);
+    }
+
+    function addMessage(role, text, products) {
+      const message = document.createElement("li");
+      message.className = "message " + role;
+      const speaker = document.createElement("span");
+      speaker.className = "speaker";
+      speaker.textContent = role === "advisor" ? "Advisor" : "You";
+      const content = document.createElement("div");
+      content.className = "message-content";
+      if (role === "advisor") appendAnswer(content, text);
+      else content.textContent = text;
+      message.append(speaker, content);
+      addProductCards(message, products);
+      conversation.append(message);
+      transcript.scrollTop = transcript.scrollHeight;
+      return message;
+    }
+
+    function setPending(pending) {
+      const busy = Boolean(pending);
+      pendingRequest = pending;
+      sendButton.disabled = busy;
+      for (const starter of starters) starter.disabled = busy;
+      status.textContent = busy ? "The advisor is preparing a reply…" : "";
+    }
+
+    function newChat() {
+      pendingRequest?.abort();
+      setPending(null);
+      threadId = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte =>
+        byte.toString(16).padStart(2, "0")
+      ).join("");
+      form.reset();
+      errorMessage.textContent = "";
+      conversation.replaceChildren();
+      addMessage("advisor", "Hi! What would you like help finding today?");
+    }
+
+    async function submitMessage(text) {
+      const message = text.trim();
+      if (!message || pendingRequest) return;
+      const request = new AbortController();
+      setPending(request);
+      errorMessage.textContent = "";
+      const customerMessage = addMessage("customer", message);
+      const timeout = setTimeout(() => request.abort(), 90000);
+      try {
+        const response = await fetch("./chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message, thread_id: threadId, include_products: true }),
+          signal: request.signal,
+        });
+        if (!response.ok) throw new Error("Chat request failed");
+        const result = await response.json();
+        if (typeof result?.answer !== "string" || !result.answer.trim()) throw new Error("Empty reply");
+        if (pendingRequest === request) addMessage("advisor", result.answer, result.products);
+      } catch {
+        if (pendingRequest !== request) return;
+        errorMessage.textContent = "The advisor couldn’t reply. Please try again.";
+        if (!input.value.trim()) {
+          input.value = message;
+          customerMessage.remove();
+        }
+      } finally {
+        clearTimeout(timeout);
+        if (pendingRequest === request) setPending(null);
+      }
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const message = input.value.trim();
+      if (!message || pendingRequest) return;
+      input.value = "";
+      input.focus();
+      void submitMessage(message);
+    });
+    input.addEventListener("keydown", event => {
+      if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+      event.preventDefault();
+      if (!pendingRequest && input.value.trim()) form.requestSubmit();
+    });
+    for (const starter of starters) {
+      starter.addEventListener("click", () => {
+        transcript.focus();
+        void submitMessage(starter.firstChild.textContent);
+      });
+    }
+    document.querySelector(".new-chat").addEventListener("click", () => {
+      newChat();
+      input.focus();
+    });
+    newChat();
+  </script>
+</body>
+</html>
